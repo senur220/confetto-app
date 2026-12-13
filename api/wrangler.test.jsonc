@@ -1,0 +1,10 @@
+{
+  // Used only by vitest: same bindings as wrangler.jsonc, a fixture for the static shells, fake keys, no cron or routes.
+  "name": "confetto-test",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./test/assets", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "confetto-hack-db", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "confetto-hack-files" }],
+  "vars": { "VERIFIER_MODE": "simulated", "DAILY_JOB_CAP": "25", "SIM_DELAY_SECONDS": "0", "ADMIN_KEY": "test-admin-key", "RUNNER_KEY": "test-runner-key" }
+}

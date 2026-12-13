@@ -1,0 +1,28 @@
+Confetto
+Copyright (c) 2026 team SENUR. All rights reserved.
+
+This repository is published so that the jury and the organiser of
+HACKSTAGE 2026 can read and evaluate the project.
+
+No licence is granted to anyone else. Without prior written permission
+from team SENUR you may not use, copy, modify, merge, publish, distribute,
+sublicense, sell or deploy this software, its design, its prompts, its
+documentation or its media, in whole or in part. Reading the source and
+running it locally for the sole purpose of evaluating the HACKSTAGE 2026
+entry is permitted.
+
+Nothing in this notice limits the rights the organiser of HACKSTAGE 2026
+holds under the official rules of the event (https://hackstage.ai/rules):
+the promotion licence of Art. 8.1 and the option of Art. 8.4 to acquire a
+non-exclusive licence for internal use. Any such licence is granted by a
+separate written contract, as those rules describe.
+
+Third-party components (libraries, fonts, models) remain under their own
+licences; see NOTICE.md and docs/DECLARATIE.md. The names and marks of the
+event, its organiser, its partners and its sponsors belong to their owners.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Contact: the team, through the project site https://confetto.senurpro.com

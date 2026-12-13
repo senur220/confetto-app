@@ -1,0 +1,9 @@
+{
+  "name": "confetto",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web run build && node scripts/assemble.mjs",
+    "dev": "npm run build && npm --prefix api run dev",
+    "deploy": "npm run build && npm --prefix api run deploy"
+  }
+}

@@ -1,0 +1,318 @@
+/* ---------- Flow /b/{code}: one page, the screen follows ?state= (in the product: GET /api/session) ---------- */
+body { min-height: 100dvh; }
+.screen { display: none; position: relative; min-height: 100dvh; flex-direction: column; padding: 64px var(--pad) 0; background: var(--bg); color: var(--text); isolation: isolate; overflow: clip; max-width: 560px; margin-inline: auto; }
+.screen.is-on { display: flex; }
+
+/* Top: the wordmark and the clip's own bar as progress. Start and end already exist; the middle fills as the person gives their part. */
+.flowtop { position: absolute; inset: 0 0 auto 0; z-index: 10; height: 56px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.flowtop .wordmark { font-size: 22px; }
+.flowtop__bar { flex: 0 1 160px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in oklab, var(--text) 22%, transparent); }
+.flowtop__bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform var(--t-sheet) var(--ease); }
+
+/* One primary button, at the bottom above the safe area; it stays in view while the screen scrolls */
+.actions { position: sticky; bottom: 0; z-index: 5; margin: auto calc(var(--pad) * -1) 0; padding: 18px var(--pad) calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 2px; justify-items: center; background: linear-gradient(to top, var(--bg) 72%, transparent); }
+.actions .btn--primary { width: 100%; }
+
+/* ----- the opening (Prep.tsx): 1.2 to 2.0 s once per page load; transform and opacity only ----- */
+.intro { position: fixed; inset: 0; z-index: 40; overflow: hidden; --cy: 46%; }
+.intro.is-iris { pointer-events: none; }
+.intro__black { position: absolute; inset: 0; background: #000; }
+.intro__iris { position: absolute; left: 50%; top: var(--cy); width: var(--iris, 200vmax); height: var(--iris, 200vmax); margin: calc(var(--iris, 200vmax) / -2) 0 0 calc(var(--iris, 200vmax) / -2); opacity: 0;
+  background: radial-gradient(circle closest-side, transparent calc(var(--r) - 1px), #000 var(--r)); will-change: transform; }
+.intro__burst, .intro__ring, .intro__mark { position: absolute; left: 50%; top: var(--cy); }
+.intro__burst { width: 0; height: 0; }
+.intro__bit { position: absolute; left: 0; top: 0; border-radius: 2px; opacity: 0; will-change: transform, opacity; animation: intro-burst 2000ms both; }
+.intro__bit.is-far { filter: blur(0.8px); }
+@keyframes intro-burst {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.3); animation-timing-function: cubic-bezier(0.08, 0.7, 0.2, 1); }
+  4% { opacity: var(--o); }
+  35% { opacity: var(--o); transform: translate(calc(var(--x) * 0.9px), calc(var(--y) * 0.9px)) rotate(calc(var(--rot) * 0.8deg)) scale(1); animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1); }
+  100% { opacity: var(--o); transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px + var(--f) * 1px)) rotate(calc(var(--rot) * 1deg)) scale(1); }
+}
+.intro__ring { width: calc(var(--r) * 2 + 4px); height: calc(var(--r) * 2 + 4px); margin: calc(var(--r) * -1 - 2px) 0 0 calc(var(--r) * -1 - 2px); transform: rotate(-90deg); fill: none; stroke-width: 2; opacity: 0; animation: intro-in 400ms 300ms ease-out forwards; }
+.intro__track { stroke: rgb(255 255 255 / 0.1); }
+.intro__fill { stroke: url(#intro-grad); stroke-linecap: round; }
+.intro__mark { display: flex; align-items: center; gap: 12px; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 800; font-stretch: 75%; font-size: 44px; letter-spacing: -0.02em; line-height: 1; color: oklch(0.97 0.004 90); }
+.intro__tile { flex: none; width: 0.716em; height: 1em; opacity: 0; animation: intro-tile 450ms 300ms both; } /* its picture is the mark, set in confetto.css next to .wordmark::before */
+@keyframes intro-tile {
+  0% { opacity: 0; transform: scale(0.6); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  60% { opacity: 1; transform: scale(1.1); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* the word is revealed left to right by a window sliding in while its text slides the other way (both transforms) */
+.intro__word { display: block; overflow: hidden; padding: 4px 0; animation: intro-wipe 550ms 450ms cubic-bezier(0.6, 0, 0.2, 1) both; }
+.intro__in { position: relative; display: block; animation: intro-wipe-in 550ms 450ms cubic-bezier(0.6, 0, 0.2, 1) both; }
+@keyframes intro-wipe { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes intro-wipe-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+/* one soft light across the letters: a narrow window moves right while a glowing copy inside it stays put */
+.intro__shine { position: absolute; left: 0; top: 0; width: 30%; height: 100%; overflow: hidden; transform: translateX(-100%); animation: intro-sweep 600ms 800ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.intro__shine > span { position: absolute; left: 0; top: 0; white-space: nowrap; color: #fff; text-shadow: 0 0 14px var(--accent), 0 0 4px #fff; transform: translateX(30%); animation: intro-sweep-in 600ms 800ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent); mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent); }
+@keyframes intro-sweep { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+@keyframes intro-sweep-in { from { transform: translateX(30%); } to { transform: translateX(-100.2%); } }
+@keyframes intro-in { to { opacity: 1; } }
+/* the iris: the black goes, a hole as wide as the ring grows to the corners; the ring grows with it and fades */
+.intro.is-iris .intro__black { opacity: 0; }
+.intro.is-iris .intro__iris { opacity: 1; transform: scale(var(--k)); transition: transform 300ms cubic-bezier(0.55, 0, 0.25, 1); }
+.intro.is-iris .intro__ring { animation: none; opacity: 0; transform: rotate(-90deg) scale(var(--k)); transition: transform 300ms cubic-bezier(0.55, 0, 0.25, 1), opacity 300ms ease-in; }
+.intro.is-iris .intro__burst, .intro.is-iris .intro__mark { opacity: 0; transition: opacity 180ms ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .intro__burst { display: none; }
+  .intro__tile, .intro__word, .intro__in, .intro__shine, .intro__shine > span { animation: none; opacity: 1; transform: none; }
+  .intro__shine { display: none; }
+  .intro__mark { opacity: 0; animation: intro-in 600ms ease-out forwards; }
+  .intro__ring { animation: intro-in 600ms ease-out forwards; }
+}
+/* a ticket opening after the scan: a quiet black screen with the mark */
+.prep-hold { display: grid; place-items: center; }
+
+/* ----- started: consent ----- */
+.consent__clip { position: absolute; top: 60px; right: var(--pad); width: 58px; rotate: 5deg; border-radius: 12px; z-index: 1; }
+.consent__title { max-width: calc(100% - 74px); min-height: 96px; }
+.terms { list-style: none; margin: 14px 0 0; padding: 0; }
+.terms li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
+.terms .ic { color: var(--accent-text); margin-top: 1px; }
+.consent__form { display: contents; }
+.consent__fields { display: grid; gap: 8px; margin-top: 8px; }
+.consent__fields .check { margin-top: 2px; }
+
+/* ----- consented / face_ok: the scan (owner's reference, 12 Dec, in Confetto tokens). Dark; the screen has its own top bar. ----- */
+.scan:has(.scan__top) { padding: max(10px, env(safe-area-inset-top)) var(--pad) 0; }
+.scan__top { display: grid; gap: 14px; }
+.scan__bar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.scan__bar li { height: 4px; border-radius: 4px; background: color-mix(in oklab, var(--text) 14%, transparent); }
+.scan__bar li.is-on { background: var(--accent); }
+.scan__row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.scan__x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--surface); color: var(--text); cursor: pointer; }
+.scan__x svg, .scan__go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.scan__title { margin: 0; text-align: center; font: 600 17px/1.2 var(--font-body); letter-spacing: 0; }
+.scan__n { justify-self: end; font: 600 15px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.scan__stage { display: grid; place-items: center; padding: max(24px, 5dvh) 0 18px; }
+/* the circle: camera inside, a 6 px pink gradient ring with a breathing glow, green when the pose is right */
+.ring { position: relative; width: min(74vw, 340px, 44dvh); aspect-ratio: 1; border-radius: 50%; }
+.ring::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 34px 4px color-mix(in oklab, var(--accent) 55%, transparent); animation: breathe 3.2s ease-in-out infinite alternate; transition: box-shadow var(--t-state) var(--ease); }
+.ring.is-ok::before { box-shadow: 0 0 38px 6px color-mix(in oklab, var(--ok) 60%, transparent); }
+@keyframes breathe { from { opacity: 0.45; } to { opacity: 1; } }
+.ring__media { position: absolute; inset: 8px; border-radius: 50%; overflow: hidden; background: var(--surface); }
+.ring__media video, .ring__media img, .ring__mesh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ring__media.is-mirror video, .ring__media.is-mirror .ring__mesh { transform: scaleX(-1); }
+.ring__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring__line circle { fill: none; stroke-width: 6px; vector-effect: non-scaling-stroke; transition: opacity var(--t-state) var(--ease); }
+.ring__pink { stroke: url(#scan-grad); }
+.ring__ok { stroke: var(--ok); opacity: 0; }
+.ring.is-ok .ring__ok { opacity: 1; }
+.ring.is-ok .ring__pink { opacity: 0; }
+/* under the circle: the direction cue and the small percentage ring, or the confirmed tick */
+.cue, .scan__got { margin-bottom: auto; min-height: 112px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+/* the ready gate without face detection: "Sunt gata" sits where the cue goes */
+.actions.face__gate { position: static; margin: 0 0 auto; min-height: 112px; align-content: center; padding: 0; background: none; }
+.cue__main { display: grid; justify-items: center; gap: 6px; }
+.cue__main p { margin: 0; font: 600 18px/1.2 var(--font-body); color: var(--text); }
+.cue__glyph { width: 64px; height: 40px; fill: none; stroke: url(#scan-grad); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.cue__ring { position: relative; width: 44px; height: 44px; display: grid; place-items: center; --pct: 0; }
+.cue__ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 3.5; }
+.cue__ring circle { stroke: color-mix(in oklab, var(--text) 14%, transparent); }
+.cue__ring .cue__fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 119.4; stroke-dashoffset: calc(119.4 * (1 - var(--pct))); /* 2 pi 19 */ transition: stroke-dashoffset 120ms linear; }
+.cue__ring span { font: 600 11px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.scan__got { flex-direction: column; gap: 8px; color: var(--ok); }
+.scan__got p { margin: 0; font: 600 19px/1.25 var(--font-body); text-align: center; }
+.tick { width: 60px; height: 60px; fill: none; stroke: var(--ok); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; animation: pop 380ms var(--ease-settle) both; }
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+/* the bottom strip: the full instruction or the problem, and the chevron that takes the photo by hand */
+.scan__strip { margin: auto calc(-1 * var(--pad)) 0; display: flex; align-items: center; gap: 14px; padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.scan__strip p { flex: 1; margin: 0; font: 500 16px/1.35 var(--font-body); color: var(--text); }
+.scan__strip p.is-ok { color: var(--ok); font-weight: 600; }
+.scan__go { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: var(--glow-accent); transition: opacity var(--t-state) var(--ease); }
+.scan__go:disabled { opacity: 0.32; box-shadow: none; cursor: default; }
+.scan__head { text-align: center; margin: 4px auto 0; }
+.scan__lead { text-align: center; color: var(--text-dim); max-width: 32ch; margin: 10px auto 0; }
+.scan:has(.scan__top) .actions { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+.scan > .field__err { margin-top: 12px; }
+.face__wait { display: block; width: min(200px, 56%); height: 2px; margin: -6px auto 10px; overflow: hidden; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.face__wait > i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 250ms linear; }
+@media (prefers-reduced-motion: reduce) { .ring::before { animation: none; opacity: 0.8; } .tick { animation: none; } .cue__ring .cue__fill, .ring__line circle { transition: none; } }
+/* the four face photos to check: 2 x 2, front and smile on top */
+.rev4 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: center; margin-top: 20px; }
+.rev4 figure { margin: 0; aspect-ratio: 3 / 4; max-height: 30dvh; justify-self: center; width: 100%; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-clip), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.rev4 img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.flash { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+.flash.is-on { animation: flash 420ms ease-out; }
+@keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
+
+/* ----- review of photos ----- */
+.rev__title { margin-top: 4px; }
+.shot-card { flex: 1; min-height: 0; margin-top: 20px; display: grid; place-items: center; }
+.shot-card figure { position: relative; height: 100%; max-height: 56svh; aspect-ratio: 9 / 16; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow-clip), inset 0 0 0 1px rgb(255 255 255 / 0.14); rotate: -1.5deg; }
+.shot-card img { width: 100%; height: 100%; object-fit: cover; }
+.shot-card .chip { position: absolute; top: 12px; right: 12px; padding: 0 12px; }
+
+/* ----- face_ok: the body part of the scan (BodyGuide.tsx). The frame is 3:4; the outline, corners, badges and scan line sit over it. ----- */
+.body__stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 0; }
+.body__stage.is-small { flex: none; padding: max(18px, 3dvh) 0 12px; }
+.body__frame { position: relative; height: 100%; max-height: 62dvh; aspect-ratio: 3 / 4; max-width: 100%; border-radius: var(--r-card); overflow: hidden; background: var(--surface); }
+.body__stage.is-small .body__frame { height: 34dvh; }
+.body__frame > img, .body__frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.body__frame.is-mirror > video { transform: scaleX(-1); }
+.body__fig { position: absolute; left: 50%; top: 5%; height: 90%; transform: translateX(-50%); fill: none; stroke: url(#scan-grad); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 70%, transparent)); animation: breathe 3.2s ease-in-out infinite alternate; }
+.body__frame.is-ok .body__fig { stroke: var(--ok); filter: drop-shadow(0 0 7px color-mix(in oklab, var(--ok) 70%, transparent)); animation: none; }
+.body__corner { position: absolute; width: 26px; height: 26px; border: 3px solid color-mix(in oklab, var(--text) 80%, transparent); }
+.body__corner:nth-of-type(1) { top: 12px; left: 12px; border-width: 3px 0 0 3px; border-top-left-radius: 10px; }
+.body__corner:nth-of-type(2) { top: 12px; right: 12px; border-width: 3px 3px 0 0; border-top-right-radius: 10px; }
+.body__corner:nth-of-type(3) { bottom: 12px; left: 12px; border-width: 0 0 3px 3px; border-bottom-left-radius: 10px; }
+.body__corner:nth-of-type(4) { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; border-bottom-right-radius: 10px; }
+.body__frame.is-ok .body__corner { border-color: var(--ok); }
+.body__line { position: absolute; left: 6%; right: 6%; top: 0; height: 100%; pointer-events: none; animation: sweep 2.4s ease-in-out infinite alternate; will-change: transform; }
+.body__line::before { content: ""; display: block; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), #E5B8C8, var(--accent), transparent); box-shadow: 0 0 12px 2px color-mix(in oklab, var(--accent) 60%, transparent); }
+@keyframes sweep { from { transform: translateY(4%); } to { transform: translateY(95%); } }
+.body__badge { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); opacity: 0; scale: 0.4;
+  transition: opacity 160ms linear, scale 300ms var(--ease-settle); box-shadow: 0 0 14px color-mix(in oklab, var(--ok) 70%, transparent); }
+.body__badge.is-on { opacity: 1; scale: 1; }
+.body__badge .tick { width: 18px; height: 18px; stroke: #04210f; stroke-width: 6; animation: none; }
+.body__got { position: absolute; inset: 0; display: grid; place-items: center; }
+.body__got .tick { width: 96px; height: 96px; filter: drop-shadow(0 0 10px color-mix(in oklab, var(--ok) 70%, transparent)); }
+.body__modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 12px; border-radius: var(--r-pill); background: var(--surface); }
+.body__modes button { min-height: 44px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-dim); font: 600 15px/1 var(--font-body); cursor: pointer; }
+.body__modes button.is-on { background: var(--accent); color: var(--on-accent); }
+.body__refused { text-align: center; font: 600 19px/1.3 var(--font-body); color: var(--warn); max-width: 28ch; margin: 4px auto 0; }
+/* Singur: the guest stands 2 to 3 m away. One instruction in large type, and the screen's edge turns green when all is right. */
+.body.is-far .scan__strip p { font: 800 26px/1.1 var(--font-display); font-stretch: 75%; }
+.body__edge { position: fixed; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 0 6px color-mix(in oklab, var(--text) 22%, transparent); transition: box-shadow var(--t-state) var(--ease); }
+.body.is-ok .body__edge { box-shadow: inset 0 0 0 10px var(--ok); }
+.body:not(.is-far) .body__edge { display: none; }
+@media (prefers-reduced-motion: reduce) { .body__fig { animation: none; } .body__line { animation: none; opacity: 0.6; transform: translateY(50%); } .body__badge { transition: opacity 160ms linear; scale: 1; } }
+
+/* ----- body_ok: template picker ----- */
+.picker { padding-inline: 0; }
+.picker h1, .picker__note { padding-inline: var(--pad); }
+.rail { display: flex; gap: 14px; margin-top: 20px; padding: 6px 19% 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; flex: 1; min-height: 0; align-items: stretch; }
+.rail::-webkit-scrollbar { display: none; }
+.tpl { all: unset; box-sizing: border-box; flex: 0 0 62%; scroll-snap-align: center; display: grid; grid-template-rows: 1fr auto; gap: 12px; cursor: pointer; min-height: 0; }
+.tpl .clip { height: 100%; width: 100%; aspect-ratio: auto; min-height: 300px; transition: box-shadow var(--t-state) var(--ease), filter var(--t-state) var(--ease); }
+.tpl[aria-pressed="true"] .clip { box-shadow: var(--shadow-clip), 0 0 0 3px var(--accent); }
+.tpl[disabled] { cursor: default; }
+.tpl[disabled] .clip__media { filter: brightness(0.5) saturate(0.55); }
+.tpl__name { display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 18px/1.2 var(--font-body); min-height: 28px; }
+.tpl[disabled] .tpl__name { color: var(--text-dim); }
+.tpl__name .ic { color: var(--accent-text); }
+.picker__note { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; color: var(--text-dim); font-size: 16px; }
+.picker .actions { margin-inline: 0; }
+
+/* ----- queued, generating, review: the chosen clip stays on screen ----- */
+.wait { text-align: center; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.wait__stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; margin: 18px 0 12px; }
+.wait__clip { height: 100%; max-height: 46svh; min-height: 280px; rotate: -2deg; }
+.wait__veil { position: absolute; inset: 0; z-index: 2; backdrop-filter: grayscale(1) brightness(0.5) contrast(0.9); -webkit-backdrop-filter: grayscale(1) brightness(0.5) contrast(0.9); clip-path: inset(calc(var(--wipe, 0) * 100%) 0 0 0); }
+.wait__scan { position: absolute; left: 0; right: 0; top: calc(var(--wipe, 0) * 100%); z-index: 3; height: 2px; background: #fff; box-shadow: 0 0 18px 4px rgb(255 255 255 / 0.55); opacity: var(--scan, 0); }
+.wait__photos { position: absolute; left: 50%; bottom: -6px; z-index: 4; display: flex; translate: -50% 0; }
+.wait__photos img { width: 54px; height: 72px; object-fit: cover; object-position: 50% 28%; border-radius: 12px; margin-inline: -5px; box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.2); rotate: calc((var(--k) - 1.5) * 6deg); transition: transform 760ms var(--ease), opacity 420ms linear 340ms; }
+.wait__photos img.is-in { transform: translate(var(--tx, 0), var(--ty, -160px)) scale(0.25) rotate(40deg); opacity: 0; }
+.wait h1 { max-width: 12ch; margin-inline: auto; }
+.wait__line { margin: 12px auto 0; max-width: 30ch; color: var(--text-dim); }
+.wait__queue { margin-top: 14px; min-height: 32px; display: grid; place-items: center; }
+.wait--review .wait__clip { rotate: 0deg; }
+.wait--review h1 { max-width: 14ch; font-size: clamp(36px, 9.6vw, 44px); }
+
+/* ----- closed states and ticket errors: one sentence, the next step ----- */
+.end { justify-content: flex-end; }
+.end__back { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.end__back img { width: 100%; height: 100%; object-fit: cover; filter: blur(34px) brightness(0.5) saturate(0.8); transform: scale(1.25); }
+.end__back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #000 34%, rgb(0 0 0 / 0.55) 62%, rgb(0 0 0 / 0.25)); }
+.end__obj { flex: 1; min-height: 240px; display: grid; place-items: center; position: relative; }
+.end__obj .clip { height: min(100%, 320px); rotate: -5deg; }
+.end__obj .clip .clip__media { filter: grayscale(0.9) brightness(0.55); }
+.end__obj .ticket { width: 190px; rotate: 6deg; }
+.end__obj .chip { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; z-index: 4; }
+.end h1 { margin-top: 8px; }
+.end__next { margin-top: 14px; max-width: 32ch; }
+.end__code { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; border-radius: var(--r-pill); font-weight: 600; align-self: flex-start; }
+.end .actions { margin-top: 20px; }
+.end--nobtn { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) { .screen { border-inline: 1px solid var(--line); } }
+
+/* ---------- web/ additions: the live camera in place of the mock's still photos ---------- */
+.face__nocam { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+.body__intro .field__err { max-width: 34ch; }
+.actions > .field__err { margin-bottom: 10px; justify-self: stretch; }
+
+/* ---------- web/ additions: the template picker shows each card whole, 9:16, as large as the screen allows ---------- */
+.picker { height: 100dvh; }
+.rail-fit { flex: 1; min-height: 0; margin-top: 16px; container-type: size; }
+.rail-fit .rail { --card: min(66cqw, (100cqh - 84px) * 9 / 16); height: 100%; margin-top: 0; padding: 6px calc((100cqw - var(--card)) / 2) 10px; align-items: start; }
+.rail-fit .tpl { flex: 0 0 var(--card); grid-template-rows: auto auto auto auto; gap: 6px; align-content: start; }
+.rail-fit .tpl .clip { width: 100%; height: auto; aspect-ratio: 9 / 16; min-height: 0; }
+.tpl__soon { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; color: var(--text-dim); margin-top: -4px; }
+.tpl .clip__tag { padding: 0 7px; }
+
+/* ---------- web/ additions: scan the ticket (rear camera, no mirror), or type its code ---------- */
+.scan { gap: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+.scan__help { margin-top: 8px; max-width: 32ch; }
+.scan__cam { position: relative; width: min(100%, 44svh, 100svh - 384px); aspect-ratio: 1; margin: 18px auto 0; border-radius: var(--r-card); overflow: hidden; background: #000; box-shadow: var(--shadow-clip), inset 0 0 0 1px var(--line); isolation: isolate; }
+.scan__cam > video, .scan__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan__still { filter: blur(6px) brightness(0.45) saturate(0.8); scale: 1.1; }
+.scan__ticket { position: absolute; left: 50%; top: 50%; width: 46%; font-size: 13px; white-space: nowrap; translate: -50% -50%; rotate: -4deg; }
+.scan__guide { position: absolute; inset: 15%; border-radius: 24px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.38); pointer-events: none; }
+.scan__guide i { position: absolute; width: 24%; aspect-ratio: 1; border: 4px solid #fff; transition: border-color var(--t-sheet) var(--ease); }
+.scan__guide i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 24px; }
+.scan__guide i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 24px; }
+.scan__guide i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 24px; }
+.scan__guide i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 24px; }
+.scan__guide::after { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 14px 2px var(--accent); animation: scan-sweep 2.4s var(--ease) infinite alternate; }
+@keyframes scan-sweep { from { translate: 0 -38cqh; } to { translate: 0 38cqh; } }
+.scan__guide { container-type: size; }
+.scan.is-read .scan__guide i { border-color: var(--accent); }
+.scan.is-read .scan__guide::after { opacity: 0; }
+.scan.is-read .scan__cam > video { filter: brightness(0.5); }
+.scan__read { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; z-index: 2; white-space: nowrap; font-size: 15px; padding-inline: 12px; }
+.scan__retry { all: unset; position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #fff; background: rgb(255 255 255 / 0.12); }
+.scan__retry:focus-visible { outline: 2px solid var(--accent-text); }
+.scan > .field__err { margin-top: 12px; align-items: flex-start; }
+.scan__cam.is-off .scan__guide::after { display: none; }
+.scan__or { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin: 22px 0 14px; color: var(--text-dim); font: 600 16px/1 var(--font-body); }
+.scan__or::before, .scan__or::after { content: ""; height: 1px; background: var(--line); }
+.scan__form { display: grid; gap: 14px; }
+.scan__form .field input { letter-spacing: 0.03em; }
+@media (prefers-reduced-motion: reduce) { .scan__guide::after { animation: none; opacity: 0; } }
+.ai-mark--inline { vertical-align: -0.2em; font-size: 1em; margin-left: 2px; filter: none; }
+.ai-mark--inline svg { width: 1.15em; height: 1.15em; }
+
+/* ---------- web/ additions: typing with the keyboard open (see components/KeyboardSafe) ---------- */
+/* the bottom button stops floating, so it never covers the field or its message; the page gets room to scroll the field above the keyboard */
+html.kb-open .actions { position: static; background: none; }
+html.kb-open .screen.is-on { padding-bottom: calc(var(--kb, 0px) + 24px); }
+/* a step seen again through Back: done, one button on */
+.done__chip { justify-self: center; margin-bottom: 12px; }
+/* the review of all five: the four face photos in a row under the body photo */
+.shot-card:has(+ .rev5) figure { max-height: min(46svh, 100svh - 400px); }
+.rev5 { list-style: none; width: min(100%, 280px); margin: 12px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rev5 li { aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.rev5 img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.face__rate { position: fixed; bottom: calc(88px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; z-index: 6; padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.7); color: var(--text); font: 600 12px/1.4 var(--font-body); }
+/* the 2 s look at the face photos: one calm line with a filling bar, and the quiet retake */
+.look { justify-items: center; }
+.look__line { display: grid; gap: 10px; justify-items: center; width: min(100%, 260px); margin: 0 0 6px; color: var(--text-dim); font: 600 16px/1.3 var(--font-body); }
+/* the body choice: two large options with the camera named under each */
+.body__opt { width: 100%; flex-direction: column; gap: 2px; min-height: 64px; line-height: 1.2; }
+.body__opt small { font: 500 13px/1.2 var(--font-body); opacity: 0.8; }
+/* the camera flip, always on the frame; the camera starting */
+.body__flip { position: absolute; top: 10px; right: 10px; z-index: 4; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / 0.55); color: #fff; cursor: pointer; }
+.body__flip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.body__flip:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.body__starting { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text); font: 600 17px/1.3 var(--font-body); background: rgb(0 0 0 / 0.55); }
+.body__note { margin: 10px 0 0; color: var(--warn); font: 600 15px/1.3 var(--font-body); }
+/* the face review: four photos large, each opens full width */
+.frev .scan__head { margin-top: 18px; }
+.frev__grid { list-style: none; margin: 16px auto 0; padding: 0; width: min(100%, 50svh, 100svh - 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.frev__grid button { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--surface); cursor: pointer; box-shadow: var(--shadow-clip); }
+.frev__grid button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: linear-gradient(135deg, var(--accent), #E5B8C8); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.7; pointer-events: none; }
+.frev__grid img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.frev__grid span { position: absolute; left: 8px; bottom: 8px; padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / 0.6); color: #fff; font: 600 13px/1.2 var(--font-body); }
+.frev__grid button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.frev__big { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) var(--pad) 0; background: rgb(0 0 0 / 0.94); animation: frev-in 180ms ease-out; }
+.frev__big figure { flex: 1; min-height: 0; margin: 0; display: grid; place-items: center; position: relative; }
+.frev__big img { max-width: 100%; max-height: 100%; border-radius: 20px; object-fit: contain; }
+.frev__big figcaption { position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: rgb(0 0 0 / 0.6); color: #fff; font: 600 14px/1.2 var(--font-body); }
+.frev__big .actions { margin: 0 calc(var(--pad) * -1); background: none; }
+@keyframes frev-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .frev__big { animation: none; } }

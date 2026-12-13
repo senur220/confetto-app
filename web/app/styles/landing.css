@@ -1,0 +1,303 @@
+/* Landing v2: the owner's mix (12 Dec). New: the hero, "Cum funcționează", "Pentru organizatori", the contact sheet.
+   Old (the 15:32 port): the page-wide confetti and the stage light, "Fiecare eveniment", the trust lines, the close.
+   Every selector is scoped under .landing, the page's root, so the shared classes it restyles (buttons, titles, clips)
+   keep their look on /b/ and /c/. .is-scrolled and .is-past-hero sit on that root. Phone first, wide from 720 px. */
+.landing { --hair: rgb(255 255 255 / 0.12); }
+.landing section { position: relative; }
+.landing main { overflow-x: clip; }
+
+/* the two buttons are flat: nothing on this page glows */
+.landing .btn--primary, .landing .btn--primary:hover { box-shadow: none; }
+.landing .btn--primary:hover { background: var(--accent-press); }
+.landing .btn--ghost { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34); }
+
+/* a label: the confetto, then the words */
+.landing .label { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 600 16px/1.2 var(--font-body); letter-spacing: 0.01em; color: var(--accent); }
+.landing .label::before { content: ""; flex: none; width: 8px; height: 13px; border-radius: 2px; background: currentColor; transform: rotate(-14deg) skewY(-8deg); }
+.landing .t-title { line-height: 0.94; letter-spacing: -0.025em; }
+/* supporting lines: at most 34 characters across on a phone; a <b> inside is a sentence that gets its own line */
+.landing .sub { max-width: 14.6em; font-size: 17px; line-height: 1.45; color: var(--text-dim); text-wrap: pretty; }
+.landing .sub b { display: block; font-weight: 600; color: var(--text); text-wrap: balance; }
+/* pictures stay clean on this page: no light sweeping over them */
+.landing .clip__light { display: none; }
+
+/* Top: the wordmark; once the hero's own buttons are out of view, the attendee's button sits here */
+.landing .top { position: fixed; inset: 0 0 auto 0; z-index: 25; height: 60px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 18px; pointer-events: none; }
+.landing .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #000; box-shadow: inset 0 -1px 0 var(--hair); opacity: 0; transition: opacity 240ms var(--ease); }
+.landing .top > * { pointer-events: auto; }
+.landing.is-scrolled .top::before { opacity: 1; }
+.landing .top__btn { height: var(--tap); padding: 0 22px; font-size: 16px; opacity: 0; visibility: hidden; transition: opacity 240ms var(--ease), visibility 0s 240ms; }
+.landing.is-past-hero .top__btn { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+/* Stage light: a warm glow from above and two slow beams. Over the hero's clip; fainter behind the organisers and the close. */
+.landing .lights { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.landing .lights i { position: absolute; display: block; }
+.landing .lights i:nth-child(1) { left: 50%; top: -6%; width: 150%; aspect-ratio: 1; translate: -42% 0; background: radial-gradient(closest-side, rgb(255 238 214 / 0.2), rgb(255 238 214 / 0.06) 55%, transparent); animation: lp-breathe 6s ease-in-out infinite alternate; }
+.landing .lights i:nth-child(2), .landing .lights i:nth-child(3) { top: -12%; width: 34%; height: 95%; filter: blur(22px); transform-origin: 50% 0; background: linear-gradient(to bottom, rgb(255 250 240 / 0.26), rgb(255 250 240 / 0.05) 60%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+.landing .lights i:nth-child(2) { left: 6%; rotate: 16deg; animation: lp-beam-a 9s ease-in-out infinite alternate; }
+.landing .lights i:nth-child(3) { right: 0%; rotate: -20deg; animation: lp-beam-b 11s ease-in-out infinite alternate; background: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 34%, transparent), color-mix(in oklab, var(--accent) 6%, transparent) 60%, transparent); opacity: 0.85; }
+.landing .lights--faint { opacity: 0.4; }
+@keyframes lp-breathe { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes lp-beam-a { from { rotate: 22deg; } to { rotate: 8deg; } }
+@keyframes lp-beam-b { from { rotate: -26deg; } to { rotate: -10deg; } }
+
+/* 1. Hero: the clip is the background art, faded into the black; the words sit over its fade.
+   Layers: blurred poster, the clip, the stage light, (wide) a scrim, the page's confetti, the words. */
+.landing .hero { min-height: 100svh; display: grid; align-content: end; padding: 72px var(--pad) calc(24px + env(safe-area-inset-bottom)); overflow: clip; isolation: isolate; background: #000; }
+.landing .hero__ambient { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(60px); scale: 1.2; opacity: 0.35; }
+.landing .hero__media { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 72svh; }
+.landing .hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: 0.9; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); transition: opacity 700ms var(--ease), scale 900ms var(--ease); }
+/* the clip's own label is partly faded out, so the AI mark sits on it, always */
+.landing .hero__mark { position: absolute; z-index: 1; top: 72px; right: var(--pad); font-size: 18px; }
+.landing .hero .lights { z-index: 2; mix-blend-mode: screen; transition: opacity 500ms var(--ease) 400ms; }
+/* a scrim under the words: from below on a phone, from the left on a wide screen */
+.landing .hero__scrim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.5) 45%, transparent 75%); }
+.landing .hero__copy { text-shadow: 0 2px 24px rgb(0 0 0 / 0.55); }
+.landing .hero__copy { position: relative; z-index: 5; }
+.landing .hero__say { font-size: clamp(44px, 14.2vw, 60px); line-height: 0.92; letter-spacing: -0.03em; }
+.landing .hero__say span { display: block; white-space: nowrap; }
+.landing .hero__sub { max-width: 30em; margin-top: 16px; }
+.landing .hero__actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.landing .hero__actions .btn { flex: 1 1 auto; padding-inline: 20px; }
+/* the entrance, once, under 900 ms: the clip settles in, the lines rise one after another, the light comes last */
+/* CSS-only, from the first paint: it no longer waits for the page's script to hydrate (that hid the hero for ~2 s on a phone) */
+.landing .hero__say span, .landing .hero__sub, .landing .hero__actions { animation: lp-rise 500ms var(--ease) var(--wait, 0ms) both; }
+.landing .hero__say span + span { --wait: 80ms; } .landing .hero__sub { --wait: 160ms; } .landing .hero__actions { --wait: 240ms; }
+.landing .hero__video { animation: lp-settle 900ms var(--ease) both; }
+.landing .hero .lights { animation: lp-show 500ms var(--ease) 400ms both; }
+@keyframes lp-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes lp-settle { from { opacity: 0; scale: 1.06; } }
+@keyframes lp-show { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .landing .hero *, .landing .hero .lights { transition: none !important; } .landing .hero__video, .landing .hero .lights, .landing .hero__say span, .landing .hero__sub, .landing .hero__actions { animation: none !important; } }
+html.still .landing .hero *, html.still .landing .hero .lights { transition: none !important; }
+html.still .landing .hero__video, html.still .landing .hero .lights, html.still .landing .hero__say span, html.still .landing .hero__sub, html.still .landing .hero__actions { animation: none !important; }
+
+/* 2. How it works: one phone, pinned, and one step beside it. The scroll moves the phone from step to step. */
+.landing .how { height: 300svh; }
+.landing .how__pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: 28px; padding: 96px var(--pad) 32px; }
+.landing .how__stage { min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 18px; row-gap: 22px; }
+.landing .how__phone { grid-area: 1 / 1; align-self: end; position: relative; width: min(52vw, 240px, (100svh - 404px) * 0.484); aspect-ratio: 9 / 18.6; border-radius: 34px; background: oklch(0.2 0.01 350); box-shadow: inset 0 0 0 1px var(--hair); container-type: inline-size; }
+.landing .how__screen { position: absolute; inset: 5px; border-radius: 29px; overflow: hidden; background: #000; display: grid; opacity: 0; transition: opacity 300ms var(--ease); }
+/* the step's number, large, beside the phone */
+.landing .how__count { grid-area: 1 / 2; align-self: end; display: grid; font: 800 clamp(84px, 27vw, 120px)/0.8 var(--font-display); font-stretch: 75%; letter-spacing: -0.04em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.landing .how__count span { grid-area: 1 / 1; }
+.landing .how__steps { grid-area: 2 / 1 / 3 / 3; list-style: none; margin: 0; padding: 0; display: grid; }
+.landing .how__step { grid-area: 1 / 1; }
+.landing .how__count span, .landing .how__step { opacity: 0; transform: translateY(12px); transition: opacity 280ms var(--ease), transform 280ms var(--ease); }
+.landing .how__step h3 { font-size: 34px; line-height: 0.96; letter-spacing: -0.02em; }
+.landing .how__step .sub { margin-top: 10px; }
+.landing .how[data-step="0"] :is(.how__screen, .how__count span, .how__step):nth-child(1), .landing .how[data-step="1"] :is(.how__screen, .how__count span, .how__step):nth-child(2), .landing .how[data-step="2"] :is(.how__screen, .how__count span, .how__step):nth-child(3) { opacity: 1; transform: none; }
+/* screen 1: the ticket under the camera; the line reads down its code as the reader scrolls */
+.landing .how__cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(5px) brightness(0.42) saturate(0.8); scale: 1.15; }
+.landing .how__ticket { position: relative; place-self: center; width: 78%; rotate: -3deg; padding: 7cqw; gap: 5cqw; border-radius: 9cqw; }
+.landing .how__ticket::after { content: ""; position: absolute; left: 6%; right: 6%; top: calc(16% + 68% * var(--read, 0.5)); height: 2px; border-radius: 2px; background: var(--accent); }
+/* screen 2: the capture screen, dark as the real one: the face in a circle, the ring filling around it */
+.landing .how__face { grid-template-columns: minmax(0, 1fr); place-content: center; justify-items: center; gap: 6cqw; padding: 5cqw; }
+.landing .how__face .ring { width: 86%; }
+.landing .how__say { font-size: clamp(16px, 11cqw, 30px); text-align: center; }
+@container (max-width: 200px) { .landing .how__ticket > span { display: none; } }
+/* screen 3: the clip */
+.landing .how__screen .clip { border-radius: 0; height: 100%; width: 100%; aspect-ratio: auto; box-shadow: none; }
+.landing .how .ring__arc { filter: none; }
+.landing .how .ring__track { stroke: rgb(255 255 255 / 0.14); }
+/* a window too short for the pinned stage gets the plain list: all three steps, the phone on the finished clip */
+.landing .how--flat { height: auto; }
+.landing .how--flat .how__pin { position: static; height: auto; }
+.landing .how--flat .how__count { display: none; }
+.landing .how--flat .how__steps { display: block; }
+.landing .how--flat .how__step { opacity: 1; transform: none; }
+.landing .how--flat .how__step + .how__step { margin-top: 22px; }
+/* short phones: the step sits beside the phone instead of under it */
+@media (max-height: 740px) and (max-width: 719px) {
+  .landing .how__pin { row-gap: 22px; padding-bottom: 24px; }
+  .landing .how__stage { grid-template-rows: auto auto; align-content: center; row-gap: 14px; }
+  .landing .how__phone { grid-area: 1 / 1 / 3 / 2; align-self: center; width: min(44vw, 190px, (100svh - 262px) * 0.484); border-radius: 28px; }
+  .landing .how__screen { border-radius: 23px; }
+  .landing .how__count { font-size: 64px; }
+  .landing .how__steps { grid-area: 2 / 2; align-self: start; }
+  .landing .how__step h3 { font-size: 28px; }
+}
+@media (max-height: 740px) and (max-width: 379px) { .landing .how__phone { width: min(38vw, 170px, (100svh - 262px) * 0.484); } }
+
+/* 3. Where it fits: the wall of places, drifting */
+.landing .where { padding: 96px 0 24px; overflow: clip; }
+.landing .where__title, .landing .where__sub, .landing .where__more { padding-inline: var(--pad); }
+.landing .where__sub { margin-top: 16px; }
+.landing .where__more { margin-top: 8px; color: var(--text-dim); text-wrap: pretty; }
+.landing .wall__grid { margin: 36px -22% 0; height: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; rotate: -5deg; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent); }
+/* the last two columns are for wide screens */
+.landing .wall__col:nth-child(n+5) { display: none; }
+.landing .wall__track { display: grid; gap: 10px; animation: lp-drift-up var(--d, 46s) linear infinite; will-change: transform; }
+.landing .wall__col:nth-child(even) .wall__track { animation-name: lp-drift-down; }
+.landing .wall__grid:hover .wall__track, .landing .wall__grid:active .wall__track { animation-play-state: paused; }
+html.still .landing .wall__track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .landing .wall__track { animation-play-state: paused; } }
+@keyframes lp-drift-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 5px)); } }
+@keyframes lp-drift-down { from { transform: translateY(calc(-50% - 5px)); } to { transform: translateY(0); } }
+.landing .wall__tile { position: relative; margin: 0; aspect-ratio: 9 / 16; border-radius: var(--r-tile); overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.landing .wall__tile img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--ease); }
+.landing .wall__tile:hover img { scale: 1.06; }
+.landing .wall__tile .ai-mark { position: absolute; top: 8px; left: 8px; font-size: 16px; }
+.landing .wall__tile figcaption { position: absolute; inset: auto 0 0 0; padding: 34px 10px 10px; font: 600 16px/1.15 var(--font-body); color: oklch(0.97 0.004 90); background: linear-gradient(to top, rgb(0 0 0 / 0.82), transparent); text-wrap: balance; }
+
+/* 4. For organisers: a numbered list under hairlines, and one tall clip pinned beside it that follows the list */
+.landing .org { padding: 96px var(--pad) 48px; }
+.landing .org__body { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(100px, 100vw - 254px, 176px); column-gap: 16px; align-items: start; }
+.landing .gets { list-style: none; margin: 0; padding: 0; counter-reset: get; }
+.landing .get { position: relative; padding: 18px 0 30px; border-top: 1px solid var(--hair); counter-increment: get; transition: opacity 280ms var(--ease), transform 280ms var(--ease); }
+.landing .get::before { content: counter(get, decimal-leading-zero); display: block; font: 800 30px/1 var(--font-display); font-stretch: 75%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.42); }
+/* the item the reader is on: its rule fills and its number takes the accent */
+.landing .get::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 280ms var(--ease); }
+.landing .get.is-on::before { color: var(--accent); }
+.landing .get.is-on::after { transform: none; }
+.landing .get:not(.is-seen) { opacity: 0; transform: translateY(16px); }
+.landing .get__name { margin-top: 6px; font-size: 30px; line-height: 0.98; letter-spacing: -0.02em; }
+.landing .get .sub { margin-top: 12px; }
+.landing .org__media { position: sticky; top: 84px; aspect-ratio: 9 / 16; }
+.landing .org__clip { position: absolute; inset: 0; width: 100%; border-radius: 16px; opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease), visibility 0s 300ms; }
+.landing .org__clip.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.landing .org__btn { margin-top: 12px; padding-inline: 40px; }
+
+/* the stage light runs on behind the organisers and the close, fainter */
+.landing .org { isolation: isolate; }
+.landing .org > :not(.lights), .landing .close > :not(.lights) { position: relative; z-index: 1; }
+
+/* 5. Trust: four short lines, each with its sign */
+.landing .trust { padding: 96px var(--pad) 36px; isolation: isolate; }
+.landing .trust::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 44% at 8% 6%, rgb(255 238 214 / 0.1), transparent 72%); } /* the same warm stage light as the hero, low */
+.landing .vows { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 18px; }
+.landing .vow { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: center; transition: opacity 600ms var(--ease), transform 600ms var(--ease); transition-delay: calc(var(--i) * 90ms); }
+.landing .vow > .ic { box-sizing: border-box; width: 48px; height: 48px; padding: 12px; border-radius: 50%; color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, transparent); }
+.landing .vow .ai-mark { font-size: 22px; }
+.landing .vows:not(.is-seen) .vow { opacity: 0; transform: translateY(14px); }
+
+/* 6. Close: a hand of clips standing on a lit floor, and the two ways in again */
+.landing .close { padding: 96px var(--pad) 52px; overflow: clip; isolation: isolate; text-align: center; }
+.landing .fan { height: 310px; margin: 0 auto; width: 100%; }
+.landing .fan__card { position: absolute; left: 50%; bottom: 0; width: 140px; margin-left: -70px; transform-origin: 50% 165%; rotate: calc(var(--i) * 13deg); translate: 0 calc(var(--lift, 0) * 1px); transition: rotate 900ms var(--ease-settle), translate 300ms var(--ease); transition-delay: calc((var(--i) + 2) * 40ms), 0ms; border-radius: 20px; }
+.landing .fan:not(.is-seen) .fan__card { rotate: 0deg; }
+.landing .fan__card:nth-child(3) { z-index: 3; } .landing .fan__card:nth-child(2), .landing .fan__card:nth-child(4) { z-index: 2; }
+.landing .fan__card:hover { --lift: -14; }
+.landing .close__floor { height: 1px; margin-bottom: 48px; }
+.landing .close__floor::before { content: ""; position: absolute; left: 50%; top: -34px; width: 150%; height: 96px; translate: -50% 0; background: radial-gradient(closest-side, rgb(255 242 226 / 0.2), transparent); z-index: -1; }
+.landing .ways { margin: 30px auto 0; max-width: 440px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.landing .ways .btn { flex: 1 1 auto; padding-inline: 20px; }
+.landing .ways .btn--ghost { background: rgb(0 0 0 / 0.35); }
+.landing .foot { margin: 0; padding: 24px var(--pad) calc(32px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; border-top: 1px solid var(--hair); }
+.landing .foot .wordmark { font-size: 20px; }
+
+/* The contact sheet: a bottom sheet on a phone, a centred card from 720 px. Nothing is sent from here: it opens the mail app. */
+.landing .contact { padding: 0; border: 0; margin: auto 0 0; width: 100%; max-width: none; max-height: 92svh; overflow: auto; border-radius: 28px 28px 0 0; background: oklch(0.15 0.01 350); color: var(--text); box-shadow: inset 0 1px 0 var(--hair); }
+.landing .contact::backdrop { background: rgb(0 0 0 / 0.66); }
+.landing .contact__in { position: relative; padding: 28px var(--pad) calc(28px + env(safe-area-inset-bottom)); }
+.landing .contact__x { position: absolute; top: 12px; right: 12px; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.landing .contact__x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.landing .contact__x:focus-visible { outline: 2px solid var(--accent-text); }
+.landing .contact__title { font-size: 40px; line-height: 0.95; padding-right: 48px; }
+.landing .contact .sub { margin-top: 10px; max-width: none; }
+.landing .contact__form { margin-top: 22px; display: grid; gap: 16px; }
+.landing .contact__form[hidden] { display: none; }
+.landing .contact .field textarea { width: 100%; padding: 14px 18px; border-radius: 18px; border: 0; outline: 0; resize: vertical; background: var(--surface); color: var(--text); font: 400 18px/1.4 var(--font-body); caret-color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
+.landing .contact .field textarea:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-text); }
+.landing .contact__form .btn { width: 100%; margin-top: 4px; }
+.landing .contact__done { margin-top: 22px; font: 600 20px/1.35 var(--font-body); }
+
+/* ---------- Desktop ---------- */
+@media (min-width: 720px) {
+  .landing { --pad: max(clamp(32px, 5vw, 80px), calc(50vw - 680px)); }
+  .landing .top { height: 76px; }
+  .landing .label { font-size: 18px; margin-bottom: 22px; }
+  .landing .t-title { font-size: clamp(48px, 5.6vw, 92px); letter-spacing: -0.012em; }
+  .landing .sub { max-width: 30em; font-size: 18px; }
+  .landing .lights i:nth-child(1) { width: 70%; left: 78%; top: 0; translate: -50% 0; }
+  .landing .lights i:nth-child(2) { left: 52%; width: 16%; } .landing .lights i:nth-child(3) { right: 4%; width: 16%; }
+
+  /* the clip stands right of centre, taller than the window and faded at its edges; a scrim keeps the words readable */
+  .landing .hero { align-content: center; padding-block: 116px 72px; }
+  .landing .hero__media { top: -6%; left: 72%; right: auto; height: 112%; aspect-ratio: 9 / 16; translate: -50% 0; }
+  /* the right fade eases out (22 %), so the clip ends in the dark without a seam */
+  .landing .hero__video { object-position: center; -webkit-mask-image: linear-gradient(to right, transparent, #000 35%, #000 78%, rgb(0 0 0 / 0.55) 85%, rgb(0 0 0 / 0.2) 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 78%, rgb(0 0 0 / 0.55) 85%, rgb(0 0 0 / 0.2) 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 35%, #000 78%, rgb(0 0 0 / 0.55) 85%, rgb(0 0 0 / 0.2) 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 78%, rgb(0 0 0 / 0.55) 85%, rgb(0 0 0 / 0.2) 92%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .landing .hero__mark { top: 16%; right: 15%; font-size: 22px; }
+  .landing .hero__scrim { background: linear-gradient(to right, #000 30%, transparent 60%); }
+  .landing .hero__copy { max-width: 620px; }
+  .landing .hero__say { font-size: clamp(56px, 7.2vw, 128px); }
+  .landing .hero__sub { margin-top: 30px; }
+  .landing .hero__actions { margin-top: 36px; gap: 12px; }
+  .landing .hero__actions .btn { flex: 0 0 auto; padding-inline: 34px; }
+
+  .landing .how__pin { --step: clamp(30px, 4.8vh, 44px); grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 8vw; row-gap: 0; padding: clamp(84px, 13.5vh, 124px) var(--pad) clamp(24px, 6vh, 56px); }
+  .landing .how__head { grid-area: 1 / 1; }
+  .landing .how__stage { display: contents; }
+  .landing .how__phone { grid-area: 1 / 2 / 3 / 3; align-self: center; width: min(26vw, (100svh - 200px) * 0.484, 348px); border-radius: clamp(30px, 3.4vw, 48px); }
+  .landing .how__screen { inset: 8px; border-radius: clamp(23px, 3.4vw - 7px, 40px); }
+  .landing .how__count { display: none; }
+  /* wide screens show all three steps; a rule fills over the one the phone is on */
+  .landing .how__steps { grid-area: 2 / 1; align-self: start; display: block; max-width: 640px; margin-top: clamp(20px, 5.5vh, 52px); counter-reset: step; }
+  .landing .how__step { position: relative; display: grid; grid-template-columns: clamp(60px, 7vw, 92px) minmax(0, 1fr); padding: clamp(10px, 2.4vh, 22px) 0 clamp(12px, 2.8vh, 26px); border-top: 1px solid var(--hair); opacity: 1; transform: none; counter-increment: step; }
+  .landing .how__step::before { content: counter(step, decimal-leading-zero); grid-row: 1 / 3; font: 800 var(--step)/0.96 var(--font-display); font-stretch: 75%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.42); }
+  .landing .how__step::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 280ms var(--ease); }
+  .landing .how__step h3 { font-size: var(--step); }
+  .landing .how__step .sub { grid-column: 2; }
+  .landing .how[data-step="0"] .how__step:nth-child(1)::before, .landing .how[data-step="1"] .how__step:nth-child(2)::before, .landing .how[data-step="2"] .how__step:nth-child(3)::before { color: var(--accent); }
+  .landing .how[data-step="0"] .how__step:nth-child(1)::after, .landing .how[data-step="1"] .how__step:nth-child(2)::after, .landing .how[data-step="2"] .how__step:nth-child(3)::after { transform: none; }
+  .landing .how.how--flat .how__step:nth-child(n)::before { color: var(--accent); }
+  .landing .how.how--flat[data-step] .how__step:nth-child(n)::after { transform: scaleX(0); }
+  .landing .how--flat .how__step + .how__step { margin-top: 0; }
+  .landing .how--flat .how__pin { padding-bottom: 96px; }
+
+  .landing .where { padding: 150px 0 40px; }
+  .landing .where__sub { margin-top: 24px; font-size: 28px; }
+  .landing .where__more { margin-top: 10px; font-size: 20px; }
+  .landing .wall__grid { margin: 72px -4% 0; height: 780px; gap: 16px; grid-template-columns: repeat(6, 1fr); }
+  .landing .wall__col:nth-child(n+5) { display: block; }
+  .landing .wall__track { gap: 16px; }
+  .landing .wall__tile figcaption { font-size: 20px; padding: 48px 18px 16px; text-align: left; }
+  .landing .wall__tile .ai-mark { top: 14px; left: 14px; }
+
+  .landing .org { padding: 150px var(--pad) 80px; }
+  .landing .org__head .t-title { max-width: 11em; }
+  .landing .org__body { margin-top: 64px; grid-template-columns: minmax(0, 1fr) auto; column-gap: 7vw; }
+  .landing .get { display: grid; grid-template-columns: clamp(64px, 8vw, 110px) minmax(0, 1fr); padding: 28px 0 40px; }
+  .landing .get::before { grid-row: 1 / 3; font-size: clamp(44px, 3.8vw, 60px); line-height: 0.96; }
+  .landing .get__name { margin-top: 0; font-size: clamp(44px, 3.8vw, 60px); line-height: 0.96; }
+  .landing .get .sub { grid-column: 2; margin-top: 14px; }
+  .landing .org__media { top: 112px; height: min(100svh - 190px, 700px, 58vw); aspect-ratio: 9 / 16; }
+  .landing .org__clip { border-radius: 30px; }
+  .landing .org__btn { margin-top: 20px; }
+
+  .landing .trust { padding: 150px var(--pad) 90px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: 72px; align-items: start; max-width: calc(1180px + 2 * var(--pad)); margin-inline: auto; }
+  .landing .trust::before { inset: 0 -50vw; }
+  .landing .trust h2 { position: sticky; top: 120px; }
+  .landing .vows { margin-top: 12px; gap: 26px; }
+  .landing .vow { grid-template-columns: 60px minmax(0, 1fr); gap: 22px; font-size: 28px; }
+  .landing .vow > .ic { width: 60px; height: 60px; padding: 15px; } .landing .vow .ai-mark { font-size: 28px; }
+
+  .landing .close { padding-block: 150px 90px; }
+  .landing .fan { height: 500px; }
+  .landing .fan__card { width: 226px; margin-left: -113px; border-radius: 28px; }
+  .landing .close__floor { margin-bottom: 68px; }
+  .landing .close__floor::before { width: 90%; height: 130px; top: -48px; }
+  .landing .close h2 { max-width: 17ch; margin-inline: auto; }
+  .landing .ways { margin: 44px auto 0; gap: 14px; }
+  .landing .ways .btn { flex: 0 0 auto; padding-inline: 34px; }
+
+  .landing .contact { margin: auto; width: min(520px, 100% - 32px); max-height: 90svh; border-radius: 28px; }
+  .landing .contact__in { padding: 36px 36px 32px; }
+  .landing .foot { padding: 28px var(--pad) 36px; }
+}
+
+/* ---------- Web's own, kept from the earlier port ---------- */
+.landing .nb { white-space: nowrap; }
+/* the AI mark scales with the text around it (wall tiles, the trust line) */
+.landing .ai-mark { vertical-align: -0.22em; }
+.landing .ai-mark svg, .landing .ai-mark__star { width: 1.22em; height: 1.22em; }
+/* the photo box keeps the photo's own 3:4 shape, so the mesh can be drawn in photo pixels; it is placed so the head sits in the middle of the ring */
+.ring__photo { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 4; transform-origin: 49.9% 33.4%; transform: translateY(4.1%) scale(1.3); }
+.ring__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transition: opacity 320ms linear; }
+/* the face mesh: fine triangles on the face, corner brackets around it */
+.mesh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mesh path { vector-effect: non-scaling-stroke; }
+.mesh__lines { stroke: var(--accent); stroke-width: 0.6px; opacity: 0.5; transition: opacity var(--t-state) var(--ease); }
+.mesh__dots { stroke: #fff; stroke-width: 1.5px; opacity: 0.75; }
+.mesh__brackets { stroke: #fff; stroke-width: 2.6px; filter: drop-shadow(0 1px 2px rgb(40 10 25 / 0.5)); }
+.mesh.is-locked .mesh__lines { opacity: 0.85; }

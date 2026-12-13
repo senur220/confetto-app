@@ -1,0 +1,9 @@
+Edit the source video. Keep everything as it is: every shot, the camera path and speed, the cuts and their timing, the festival, the stage, the crowd, the fireworks, the confetti, the lights and the colours. Change one thing only: the green mannequin.
+
+In every shot where the green mannequin appears, replace it with the real person from the reference images. Images 1 to 4 show this person's face (front, smiling, turned to one side, turned to the other side). Image 5 shows their body and their clothes; the head may be cropped out of it, so take the face only from images 1 to 4. Keep this person's face, hair, skin tone, age, build and height exactly as in the images, and dress them in the clothes from image 5 ({outfit}). The person is a real human with natural skin, real hair and real fabric. No green colour, no mannequin surface and no bald plastic head remain anywhere in the video.
+
+The person moves as the mannequin does: dancing on the stage, arms raised to the crowd, the jump between the fire jets, then the close shots in front of the crowd.
+
+Ending: in the last shots the person laughs, looks into the camera and waves to the crowd with an open hand. They do not hit, tap or pound their chest with a fist; that gesture is removed and the wave replaces it. The smile is their own, with the mouth and the expression of image 2. Do not reshape the smile, the teeth or the eyes.
+
+The same person in every shot. Photorealistic, with the light of the stage on their skin and clothes.

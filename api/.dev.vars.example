@@ -1,0 +1,13 @@
+# Copy to api/.dev.vars (not committed). Names only; fill in your own values.
+# Operator key for /admin/ and /api/admin/*
+ADMIN_KEY=change-me-admin
+# Shared key the runner sends to /api/runner/*
+RUNNER_KEY=change-me-runner
+# Claude API key, only used when VERIFIER_MODE=claude
+ANTHROPIC_API_KEY=
+# "simulated" needs no API key; "claude" checks photos with the Claude API
+VERIFIER_MODE=simulated
+# Maximum real generation jobs per day (default 25)
+DAILY_JOB_CAP=25
+# Seconds a simulated job takes before it is delivered (optional)
+SIM_DELAY_SECONDS=

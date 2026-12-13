@@ -1,0 +1,11 @@
+Edit the source video. Keep everything as it is: every shot, the camera path and speed, the cuts and their timing, the venue, the crowd, the screens, the lights and the colours. Change one thing only: the green mannequin.
+
+In every shot where the green mannequin appears, replace it with the real person from the reference images. Images 1 to 4 show this person's face (front, smiling, turned to one side, turned to the other side). Image 5 shows their body and their clothes; the head may be cropped out of it, so take the face only from images 1 to 4. Keep this person's face, hair, skin tone, age, build and height exactly as in the images, and dress them in the clothes from image 5 ({outfit}). The person is a real human with natural skin, real hair and real fabric. No green colour, no mannequin surface and no bald plastic head remain anywhere in the video.
+
+Stage shot: the person sits on the chair behind the gaming desk and faces the camera. The camera sees the desk, the monitors and the computer only from behind. The person stands up from the chair in one natural movement, walks around the desk and comes towards the camera. They never sit or stand on the desk.
+
+Close-up: the person looks into the camera and smiles with their own smile, with the mouth and the expression of image 2. Do not reshape the smile, the teeth or the eyes.
+
+Last shot: seen from behind, the person looks out over the hall, as in the source video.
+
+The same person in every shot. Photorealistic, with the light of the venue on their skin and clothes.

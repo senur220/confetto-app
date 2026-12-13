@@ -1,0 +1,139 @@
+/* The presentation (/demo/): a sticky stage driven by the scroll. Product screens keep flow.css; only viewport units are mapped
+   to the phone's own size (--lw, --lh) and the time-based loops the scroll now drives are switched off. */
+.prz { background: #000; color: var(--text); min-height: 100svh; }
+.prz .is-hidden { display: none !important; }
+.prz .is-press { transform: scale(0.97); filter: brightness(1.12); box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 35%, transparent); }
+.prz-track { position: relative; }
+.prz-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+/* 0. hero */
+.prz-hero { position: absolute; inset: 0; z-index: 1; background: #000; overflow: hidden; }
+.prz-hero.is-gone { visibility: hidden; }
+.prz-hero__amb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(60px); scale: 1.2; opacity: 0.35; }
+.prz-hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: 64%; }
+.prz-hero__video { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: 0.92; -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+.prz-hero__mark { position: absolute; top: 28px; right: 28px; font-size: 18px; }
+.prz-lights { position: absolute; inset: 0; z-index: 2; mix-blend-mode: screen; pointer-events: none; overflow: hidden; }
+.prz-lights i { position: absolute; display: block; }
+.prz-lights i:nth-child(1) { left: 50%; top: -6%; width: 150%; aspect-ratio: 1; translate: -42% 0; background: radial-gradient(closest-side, rgb(255 238 214 / 0.2), rgb(255 238 214 / 0.06) 55%, transparent); }
+.prz-lights i:nth-child(2), .prz-lights i:nth-child(3) { top: -12%; width: 34%; height: 95%; filter: blur(22px); transform-origin: 50% 0; background: linear-gradient(to bottom, rgb(255 250 240 / 0.26), rgb(255 250 240 / 0.05) 60%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+.prz-lights i:nth-child(2) { left: 6%; rotate: 16deg; animation: prz-beam-a 9s ease-in-out infinite alternate; }
+.prz-lights i:nth-child(3) { right: 0; rotate: -20deg; opacity: 0.85; animation: prz-beam-b 11s ease-in-out infinite alternate; background: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 34%, transparent), transparent); }
+@keyframes prz-beam-a { from { rotate: 22deg; } to { rotate: 8deg; } }
+@keyframes prz-beam-b { from { rotate: -26deg; } to { rotate: -10deg; } }
+.prz-hero__copy { position: absolute; z-index: 5; left: 7vw; top: 50%; translate: 0 -50%; text-shadow: 0 2px 24px rgb(0 0 0 / 0.55); }
+.prz-hero__copy { max-width: 42vw; }
+/* both rows stay on one line: the longer one is about 11.4em, so the size comes from the width it may use */
+.prz-hero__say { font-size: clamp(26px, 2.9vw, 60px); line-height: 1; letter-spacing: -0.02em; }
+.prz-hero__big > span { display: block; white-space: nowrap; }
+/* "AI" is the mark: the scan gradient in the letters, the sparkle at their top-left, a soft light across them every 5 s */
+.prz-ai { position: relative; display: inline-block; }
+.prz-ai__l { display: inline-block; padding-right: 0.02em; background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%) no-repeat, linear-gradient(135deg, var(--accent), #E5B8C8); background-size: 250% 100%, 100% 100%; background-position: 0% 0, 0 0; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.5)); animation: prz-sweep 5s ease-in-out infinite; }
+.prz-ai__star { position: absolute; left: -0.2em; top: -0.16em; width: 0.4em; height: 0.4em; animation: prz-twinkle 2.4s ease-in-out infinite; }
+.prz-ai__star svg { display: block; width: 100%; height: 100%; }
+@keyframes prz-sweep { 0%, 74% { background-position: 0% 0, 0 0; } 94%, 100% { background-position: 100% 0, 0 0; } }
+@keyframes prz-twinkle { 0%, 100% { transform: scale(0.8); opacity: 0.6; } 50% { transform: scale(1.1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .prz-ai__l, .prz-ai__star { animation: none; } }
+.prz-hero__btn { position: relative; margin-top: 28px; }
+.prz-ripple { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / 0.45); translate: -50% -50%; scale: calc(var(--r, 0) * 3); opacity: 0; pointer-events: none; }
+
+/* captions, left */
+.prz-caps { position: absolute; z-index: 3; left: 7vw; top: 50%; width: min(36vw, 520px); transition: opacity 300ms; }
+.prz-stage.is-film .prz-caps { opacity: 0; }
+.prz-cap { position: absolute; left: 0; top: 0; translate: 0 -50%; opacity: 0; visibility: hidden; }
+.prz-cap.is-on { visibility: visible; }
+.prz-cap__n { color: var(--accent); font: 700 15px/1 var(--font-body); letter-spacing: 0.14em; }
+.prz-cap__t { margin-top: 12px; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.95; letter-spacing: -0.02em; text-wrap: balance; }
+.prz-cap__l { margin-top: 16px; color: var(--text-dim); font-size: 19px; line-height: 1.4; max-width: 30ch; }
+
+/* the phone, centre-right */
+.prz-slot { --gh: min(calc(86svh - 22px), 818px); position: absolute; z-index: 2; left: 62%; top: 50%; translate: -50% -50%; width: calc(var(--gh) * 390 / 844 + 22px); height: calc(var(--gh) + 22px); }
+.prz-phone-wrap { width: 100%; height: 100%; transform-origin: 50% 50%; will-change: transform, opacity; opacity: 0; }
+.prz-phone { position: relative; width: 100%; height: 100%; padding: 11px; border-radius: 54px; background: linear-gradient(#1b1b1e, #0a0a0b); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 40px 120px -20px rgb(0 0 0 / 0.9), 0 0 80px -10px color-mix(in oklab, var(--accent) 30%, transparent); }
+.prz-glass { position: relative; width: 100%; height: 100%; border-radius: 43px; overflow: hidden; background: var(--bg); }
+.prz-screen { position: absolute; left: 0; top: 0; width: var(--lw, 390px); height: var(--lh, 844px); transform-origin: 0 0; }
+.prz-scr { position: absolute; inset: 0; overflow: hidden; display: none; }
+.prz-scr.is-on { display: block; }
+.prz-screen .screen { min-height: var(--lh); max-width: none; }
+.prz-screen .t-title { font-size: clamp(40px, calc(var(--lw) * 0.11), 48px); }
+.prz-screen .scan__stage { padding: max(24px, calc(var(--lh) * 0.05)) 0 18px; }
+.prz-screen .ring { width: min(calc(var(--lw) * 0.74), 340px, calc(var(--lh) * 0.44)); }
+.prz-screen .shot-card figure { max-height: calc(var(--lh) * 0.56); }
+.prz-screen .shot-card:has(+ .rev5) figure { max-height: min(calc(var(--lh) * 0.46), calc(var(--lh) - 400px)); }
+.prz-screen .body__stage.is-small { padding: max(18px, calc(var(--lh) * 0.03)) 0 12px; }
+.prz-screen .body__frame { max-height: calc(var(--lh) * 0.62); }
+.prz-screen .body__stage.is-small .body__frame { height: calc(var(--lh) * 0.34); }
+.prz-screen .wait__clip { max-height: calc(var(--lh) * 0.46); }
+.prz-screen .picker { height: var(--lh); }
+.prz-screen .scan__cam { width: min(100%, calc(var(--lh) * 0.44), calc(var(--lh) - 384px)); }
+.prz-screen .frev__grid { width: min(100%, calc(var(--lh) - 450px)); }
+/* loops the scroll now drives */
+.prz .scan__guide::after { animation: none; translate: 0 calc((var(--sw, 0) - 0.5) * 76cqh); }
+.prz .prz-line { animation: none; transform: translateY(var(--y, 0%)); }
+.prz-slide { position: absolute; inset: 0; }
+.prz-tick { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; width: 84px; height: 84px; border-radius: 50%; background: rgb(0 0 0 / 0.55); display: grid; place-items: center; }
+.prz-tick .tick { width: 56px; height: 56px; }
+.prz-cue { display: contents; }
+.prz .body__frame > img.prz-amb { object-fit: cover; filter: blur(14px) brightness(0.6); scale: 1.15; }
+.prz .body__frame > img.prz-whole { object-fit: contain; }
+.prz .prz-send { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.prz .prz-send .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* rail */
+.prz-rail { position: absolute; z-index: 4; right: 28px; top: 50%; translate: 0 -50%; height: 46svh; width: 2px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; background: rgb(255 255 255 / 0.14); }
+.prz-rail::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: top; transform: scaleY(var(--f, 0)); }
+.prz-rail li { position: relative; width: 10px; height: 10px; margin-left: -4px; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.3); }
+.prz-rail li.is-on { background: var(--accent); box-shadow: none; }
+
+/* 8. two phones side by side, the controls under them */
+.prz-film { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; overflow: hidden; background: #000; }
+.prz-player { --gh: min(calc(100svh - 300px), 818px, calc(((100vw - 2 * var(--pad) - 28px) / 2 - 22px) * 844 / 390)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 0 var(--pad); }
+.prz-player__pair { display: flex; gap: 28px; }
+.prz-player__clip { margin: 0; display: grid; justify-items: center; gap: 10px; }
+.prz-player__clip .prz-phone { padding: 11px; background: linear-gradient(#1b1b1e, #0a0a0b); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 80px -20px rgb(0 0 0 / 0.9), 0 0 60px -10px color-mix(in oklab, var(--accent) 30%, transparent); width: calc(var(--gh) * 390 / 844 + 22px); height: calc(var(--gh) + 22px); border-radius: calc(var(--gh) * 0.065 + 8px); }
+.prz-player__clip .prz-glass { border-radius: calc(var(--gh) * 0.05 + 6px); }
+.prz-video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; } /* the whole frame, so the AI label burned into the clip is never cropped */
+.prz-player__mark { position: absolute; top: 10px; right: 10px; font-size: clamp(11px, calc(var(--gh) * 0.025), 18px); }
+.prz-player__cap { color: var(--text); font: 700 13px/1 var(--font-body); letter-spacing: 0.14em; }
+.prz-player__ui { display: grid; justify-items: center; gap: 12px; }
+.prz-player__ai { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.prz-player__ctl, .prz-player__end { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.prz-round { width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.16); color: #fff; cursor: pointer; }
+.prz-round svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+/* a phone: the screen fills the viewport above a caption strip */
+@media (max-width: 720px) {
+  .prz-hero { display: flex; flex-direction: column; }
+  .prz-hero__media { position: relative; flex: 1; min-height: 0; width: 100%; height: auto; }
+  .prz-hero__video { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+  .prz-hero__copy { position: relative; left: auto; top: auto; translate: none; max-width: none; padding: 14px var(--pad) calc(32px + env(safe-area-inset-bottom)); }
+  .prz-hero__say { font-size: clamp(20px, calc((100vw - 2 * var(--pad)) / 11.8), 56px); }
+  .prz-slot { left: 0; top: 0; translate: none; width: 100%; height: calc(100svh - 124px); }
+  .prz-phone { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .prz-glass { border-radius: 0; }
+  .prz-caps { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 124px; background: #000; border-top: 1px solid var(--hair); }
+  .prz-cap { left: var(--pad); right: var(--pad); top: 22px; translate: none; }
+  .prz-cap__n { font-size: 12px; }
+  .prz-cap__t { margin-top: 6px; font-size: 26px; }
+  .prz-cap__l { margin-top: 6px; font-size: 14px; }
+  .prz-rail { right: var(--pad); left: var(--pad); top: auto; bottom: 112px; translate: none; width: auto; height: 2px; flex-direction: row; }
+  .prz-stage[data-k="0"] .prz-caps { background: none; border: 0; }
+  .prz-rail::before { transform-origin: left; transform: scaleX(var(--f, 0)); }
+  .prz-rail li { width: 8px; height: 8px; margin: -3px 0 0; }
+}
+
+/* reduced motion: a plain list */
+.prz--list { display: grid; gap: 72px; padding-bottom: 80px; }
+.prz--list .prz-hero { position: relative; height: 100svh; }
+.prz-item { display: grid; gap: 24px; justify-items: center; padding: 0 var(--pad); }
+.prz--list .prz-cap { position: static; opacity: 1; transform: none; translate: none; text-align: center; }
+.prz--list .prz-phone-wrap { opacity: 1; width: min(100%, 380px); aspect-ratio: 390 / 844; }
+.prz-film--list { position: relative; width: 100%; height: auto; background: none; overflow: visible; }
+.prz-film--list .prz-player { position: relative; inset: auto; padding: 0; }
+
+/* under 340 px the two phones stack */
+@media (max-width: 339px) {
+  .prz-player { --gh: calc((100svh - 330px) / 2 - 22px); gap: 12px; }
+  .prz-player__pair { flex-direction: column; gap: 8px; }
+  .prz-player__clip { gap: 4px; }
+}

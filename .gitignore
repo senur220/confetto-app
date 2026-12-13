@@ -1,0 +1,24 @@
+# Secrets and local settings
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Build output and dependencies
+node_modules/
+dist/
+out/
+.next/
+target/
+
+# Local runner data (photos, clips, spend ledger)
+runner/work/
+*.log
+
+# Template films are not distributed: put your own source.mp4, preview and poster here
+materiale/templates/*/*.mp4
+materiale/templates/*/*.jpg
+materiale/templates/*/frames/
+!materiale/templates/sala/poster.jpg

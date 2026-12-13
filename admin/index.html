@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <title>Confetto, operator</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div id="gate" class="gate" hidden>
+    <form id="gate-form" autocomplete="off">
+      <p class="wordmark wordmark--big">Confetto</p>
+      <p class="dim gate__sub">Panoul operatorului</p>
+      <label for="key" class="field__label">Cheia de operator</label>
+      <input id="key" class="field__input field__input--big" type="password" autocomplete="off" required>
+      <button id="gate-go" class="btn btn--primary btn--big btn--wide" type="submit">Intră</button>
+      <p id="gate-err" class="err" role="alert"></p>
+      <p class="dim">Cheia rămâne doar în fila aceasta și dispare când o închizi.</p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="top">
+      <a class="wordmark" href="#acum">Confetto</a>
+      <span class="top__role dim">operator</span>
+      <nav class="tabs" aria-label="Secțiuni">
+        <a href="#acum" data-tab="acum" data-icon="acum"><span class="tabs__w">Acum</span></a>
+        <a href="#bilete" data-tab="bilete" data-icon="bilet"><span class="tabs__w">Bilete</span></a>
+        <a href="#verificat" data-tab="verificat" data-icon="ochi"><span class="tabs__w">De verificat</span><b id="badge" class="badge" hidden></b></a>
+        <a href="#jurnal" data-tab="jurnal" data-icon="jurnal"><span class="tabs__w">Jurnal</span></a>
+      </nav>
+      <button id="live" class="live" type="button"><span class="live__dot"></span><span id="live-text"></span></button>
+      <button id="logout" class="logout" type="button" aria-label="Ieși"><span class="logout__w">Ieși</span></button>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <div id="print" hidden></div>
+  <dialog id="dlg"></dialog>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "confetto-hack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "confetto-hack-db",
+      "database_id": "312cad4f-22b5-493e-b6fd-6df46f765ccb"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "confetto-hack-files" }],
+  // Secrets (ADMIN_KEY, RUNNER_KEY, ANTHROPIC_API_KEY) are set with `wrangler secret put`, never here.
+  // Optional secret RESEND_API_KEY: used only when the EMAIL binding is absent.
+  "vars": { "VERIFIER_MODE": "claude", "DAILY_JOB_CAP": "25", "MAIL_FROM": "Confetto <clip@confetto.senurpro.com>", "SITE_URL": "https://confetto.senurpro.com" },
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "routes": [{ "pattern": "confetto.senurpro.com", "custom_domain": true }]
+}
